@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: aeropuerto-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: aeropuerto
+    networks:
+      - aeropuerto-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+  gateway:
+    build: ./gateway
+    container_name: aeropuerto-gateway
+    ports:
+      - "8090:8090"
+    networks:
+      - aeropuerto-network
+    depends_on:
+      - tienda
+      - personal
+      - envio
+      - aviones
+      - pasajes
+      - torrecontrol
+
+  tienda:
+    build: ./tienda
+    container_name: aeropuerto-tienda
+    ports:
+      - "8081:8081"
+    networks:
+      - aeropuerto-network
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+
+  personal:
+    build: ./personal
+    container_name: aeropuerto-personal
+    ports:
+      - "8082:8082"
+    networks:
+      - aeropuerto-network
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+
+  envio:
+    build: ./envio
+    container_name: aeropuerto-envio
+    ports:
+      - "8083:8083"
+    networks:
+      - aeropuerto-network
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+
+  aviones:
+    build: ./aviones
+    container_name: aeropuerto-aviones
+    ports:
+      - "8084:8084"
+    networks:
+      - aeropuerto-network
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+
+  pasajes:
+    build: ./pasajes
+    container_name: aeropuerto-pasajes
+    ports:
+      - "8086:8086"
+    networks:
+      - aeropuerto-network
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+
+  torrecontrol:
+    build: ./torrecontrol
+    container_name: aeropuerto-torrecontrol
+    ports:
+      - "8089:8089"
+    networks:
+      - aeropuerto-network
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+
+networks:
+  aeropuerto-network:
+    driver: bridge

@@ -1,0 +1,8 @@
+DROP TABLE IF EXISTS envio;
+
+CREATE TABLE envio (
+    IdEnvio INT AUTO_INCREMENT PRIMARY KEY,
+    TipoEnvio VARCHAR(100) NOT NULL,
+    EmpresaEnvio VARCHAR(100) NOT NULL,
+    CostoEnvio DOUBLE NOT NULL
+);
